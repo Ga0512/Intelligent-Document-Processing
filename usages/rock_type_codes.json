@@ -1,0 +1,872 @@
+[
+  {
+    "code": "AGSX",
+    "short_description": "Anf,gra,biot,qtz,ser",
+    "long_description": "Anfibolio-granada-biotita-quartzo-sericita-xisto"
+  },
+  {
+    "code": "ANF",
+    "short_description": "Anfibolito",
+    "long_description": "Anfibolito"
+  },
+  {
+    "code": "ANFG",
+    "short_description": "Anfibolito gran",
+    "long_description": "Anfibolito granatifero"
+  },
+  {
+    "code": "ASX",
+    "short_description": "Anf, biot,qtz,ser,x",
+    "long_description": "Anfibolio-biotita-quartzo-sericita-xisto"
+  },
+  {
+    "code": "ATERRO",
+    "short_description": "Aterro",
+    "long_description": "Aterro"
+  },
+  {
+    "code": "BBIF",
+    "short_description": "FF Bandada Brechada",
+    "long_description": "Formacao Ferrifera Bandada e Brechada"
+  },
+  {
+    "code": "BCBO",
+    "short_description": "Carbonatica Brechada",
+    "long_description": "Rocha carbonatica brechada"
+  },
+  {
+    "code": "BCLX",
+    "short_description": "Biotita Xisto",
+    "long_description": "Biotita-clorita Xisto"
+  },
+  {
+    "code": "BFC",
+    "short_description": "F Carbonoso Brechado",
+    "long_description": "Filito Carbonoso Brechado"
+  },
+  {
+    "code": "BFILL",
+    "short_description": "Back-Fill",
+    "long_description": "Back-Fill"
+  },
+  {
+    "code": "BIF",
+    "short_description": "Forma Ferrif Bandada",
+    "long_description": "Formacao Ferrifera Bandada"
+  },
+  {
+    "code": "BIFHSC",
+    "short_description": "BIF hem-semi-compact",
+    "long_description": "BIF hematítico semi-compacto"
+  },
+  {
+    "code": "BIFMAGSC",
+    "short_description": "BIF mag compact",
+    "long_description": "BIF magnetítico compacto"
+  },
+  {
+    "code": "BIOT",
+    "short_description": "Biotitito",
+    "long_description": "Biotitito"
+  },
+  {
+    "code": "BLT",
+    "short_description": "Brec-Lap-Tuf-And",
+    "long_description": "Brecha Lapilli Tufo Andesítico"
+  },
+  {
+    "code": "BMCH",
+    "short_description": "Metachert Brechado",
+    "long_description": "Metachert Brechado"
+  },
+  {
+    "code": "BMCHC",
+    "short_description": "MC Carbon Brechado",
+    "long_description": "Metachert Carbonoso Brechado"
+  },
+  {
+    "code": "BRECHA",
+    "short_description": "Brecha",
+    "long_description": "Brecha"
+  },
+  {
+    "code": "BVQZ",
+    "short_description": "Veio QZ Brechado",
+    "long_description": "Veio de Quartzo Brechado"
+  },
+  {
+    "code": "CALC",
+    "short_description": "Calcissilicatica",
+    "long_description": "Calcissilicatica"
+  },
+  {
+    "code": "CANFX",
+    "short_description": "Anfibólio xistos",
+    "long_description": "Anfibólio xistos"
+  },
+  {
+    "code": "CBCX",
+    "short_description": "Qz-Cl-Carb-Ser X",
+    "long_description": "Quartzo-clorita-carbonato-sericita xisto"
+  },
+  {
+    "code": "CBCX1",
+    "short_description": "Carbonato-Clorita",
+    "long_description": "Carbonato-Clorita-Xisto abaixo do MBA"
+  },
+  {
+    "code": "CBCX2",
+    "short_description": "Carbonato-Clorita",
+    "long_description": "Carbonato-Clorita-Xisto com Pyr e Po intrafolial"
+  },
+  {
+    "code": "CBO",
+    "short_description": "Rocha Carbonática",
+    "long_description": "Rocha Carbonática"
+  },
+  {
+    "code": "CG",
+    "short_description": "Canga",
+    "long_description": "Canga"
+  },
+  {
+    "code": "CGL",
+    "short_description": "Canga laterítica",
+    "long_description": "Canga laterítica"
+  },
+  {
+    "code": "CHERT",
+    "short_description": "Chert",
+    "long_description": "Chert"
+  },
+  {
+    "code": "CLX",
+    "short_description": "Máfica Cloritizada",
+    "long_description": "Máfica Cloritizada"
+  },
+  {
+    "code": "CX",
+    "short_description": "Clorita Xisto",
+    "long_description": "Clorita Xisto"
+  },
+  {
+    "code": "CXFe",
+    "short_description": "Clorita Xisto Ferrug",
+    "long_description": "Clorita Xisto Ferruginoso"
+  },
+  {
+    "code": "CXV",
+    "short_description": "Cl-Gran X e Granadit",
+    "long_description": "Clorita-granada xistos e Granaditos"
+  },
+  {
+    "code": "DB",
+    "short_description": "Dique metabasico ind",
+    "long_description": "Dique metabasico indiferenciado"
+  },
+  {
+    "code": "DB1",
+    "short_description": "Dique metab cl carb",
+    "long_description": "Dique metabasico cloritico carbonatico"
+  },
+  {
+    "code": "DB2",
+    "short_description": "Dique metab carb",
+    "long_description": "Dique metabo essencialmente carbonatico"
+  },
+  {
+    "code": "DB3",
+    "short_description": "Dique Metabásico 3",
+    "long_description": "Dique Metabásico 3"
+  },
+  {
+    "code": "DB4",
+    "short_description": "Rocha básica foliada",
+    "long_description": "Rocha básica foliada de cor verde escura"
+  },
+  {
+    "code": "DI",
+    "short_description": "Dique Intermediario",
+    "long_description": "Dique Intermediario"
+  },
+  {
+    "code": "DIQUE",
+    "short_description": "Dique",
+    "long_description": "Dique Anfibólio-carbonato xisto"
+  },
+  {
+    "code": "DM",
+    "short_description": "Dique Mafico",
+    "long_description": "Dique Mafico"
+  },
+  {
+    "code": "DOL",
+    "short_description": "Dolomitos",
+    "long_description": "Dolomitos"
+  },
+  {
+    "code": "DOLI",
+    "short_description": "Qz Dol Impuros",
+    "long_description": "Qz Dolomitos impuros c/ lentes biotita"
+  },
+  {
+    "code": "DOLR",
+    "short_description": "Dolomito Rosa",
+    "long_description": "Dolomito Rosa"
+  },
+  {
+    "code": "DOLVQZ",
+    "short_description": "Dolomito com quartzo",
+    "long_description": "Dolomito com venulas/bolsões de quartzo"
+  },
+  {
+    "code": "FC",
+    "short_description": "Filito carbonoso",
+    "long_description": "Filito carbonoso negro"
+  },
+  {
+    "code": "FCS",
+    "short_description": "Filito carb sericit",
+    "long_description": "Filito Carbonoso sericítico"
+  },
+  {
+    "code": "FENDA",
+    "short_description": "Fenda",
+    "long_description": "Fenda"
+  },
+  {
+    "code": "FF",
+    "short_description": "Formação Ferrífera",
+    "long_description": "Formação Ferrífera"
+  },
+  {
+    "code": "FFH",
+    "short_description": "Formacao fer hema",
+    "long_description": "Formacao Ferrífera hematítica"
+  },
+  {
+    "code": "Fi",
+    "short_description": "Filito",
+    "long_description": "Filiito"
+  },
+  {
+    "code": "FIL",
+    "short_description": "Filonito",
+    "long_description": "Filonito"
+  },
+  {
+    "code": "FS",
+    "short_description": "Filito sericitico",
+    "long_description": "Filito sericítico"
+  },
+  {
+    "code": "FSX",
+    "short_description": "Feld-biotita_seric_x",
+    "long_description": "Feldspato-biotita-sericita xisto"
+  },
+  {
+    "code": "FX",
+    "short_description": "Xisto com fucsita",
+    "long_description": "Xisto com fucsita"
+  },
+  {
+    "code": "GBN",
+    "short_description": "Gabro Norito",
+    "long_description": "Gabro Norito"
+  },
+  {
+    "code": "GFSX",
+    "short_description": "Gran-feld-bio-ser-xi",
+    "long_description": "Granada-feldspato-biotita-sericita xisto"
+  },
+  {
+    "code": "GNAISSE",
+    "short_description": "Gnaisse",
+    "long_description": "Gnaisse: Quartzo-feldspato-biotita xisto"
+  },
+  {
+    "code": "GNCX",
+    "short_description": "Qz-Cl-Ser-Gran X",
+    "long_description": "Quartzo-clorita-sericita-granada xistos"
+  },
+  {
+    "code": "GON",
+    "short_description": "Gondito",
+    "long_description": "Gondito"
+  },
+  {
+    "code": "GOSSAN",
+    "short_description": "Gossan",
+    "long_description": "Gossan"
+  },
+  {
+    "code": "GRAN",
+    "short_description": "Granito",
+    "long_description": "Granito"
+  },
+  {
+    "code": "GRANTITO",
+    "short_description": "Granatito",
+    "long_description": "Granatito"
+  },
+  {
+    "code": "GX1",
+    "short_description": "GXN/MGV em GNCX/VQZ",
+    "long_description": "GXN e MGV em GNCX e VQZ"
+  },
+  {
+    "code": "GX2",
+    "short_description": "GXN/MGV em VQZ/DOL",
+    "long_description": "GXN e MGV em VQZ e DOL"
+  },
+  {
+    "code": "GXN",
+    "short_description": "Xistos Carbonosos",
+    "long_description": "Xistos Carbonosos"
+  },
+  {
+    "code": "HID",
+    "short_description": "Hidrotermalitos",
+    "long_description": "Hidrotermalitos"
+  },
+  {
+    "code": "HIDS",
+    "short_description": "Hidrotermalito Sulf",
+    "long_description": "Hidrotermalito Sulfetado"
+  },
+  {
+    "code": "IC",
+    "short_description": "Itab_Carbonatico",
+    "long_description": "Itabirito Carbonático"
+  },
+  {
+    "code": "IF",
+    "short_description": "Itabirito Friável",
+    "long_description": "Itabirito Friável"
+  },
+  {
+    "code": "IG",
+    "short_description": "Itabirito Goethítico",
+    "long_description": "Itabirito Goethítico"
+  },
+  {
+    "code": "IP",
+    "short_description": "Itabirito Pelítico",
+    "long_description": "Itabirito Pelítico"
+  },
+  {
+    "code": "IQ",
+    "short_description": "Itabirito Quartzoso",
+    "long_description": "Itabirito Quartzoso"
+  },
+  {
+    "code": "ITB",
+    "short_description": "Itabiritos",
+    "long_description": "Itabiritos"
+  },
+  {
+    "code": "KO",
+    "short_description": "Komatiito",
+    "long_description": "Komatiito"
+  },
+  {
+    "code": "LATERITA",
+    "short_description": "Laterita",
+    "long_description": "Laterita"
+  },
+  {
+    "code": "LS",
+    "short_description": "Lapa Seca",
+    "long_description": "Lapa Seca"
+  },
+  {
+    "code": "MA",
+    "short_description": "Metargilito",
+    "long_description": "Metargilito"
+  },
+  {
+    "code": "MADEIRA",
+    "short_description": "Galerias antigas",
+    "long_description": "Madeira proveniente do escoramento de galerias antigas"
+  },
+  {
+    "code": "MAG",
+    "short_description": "Magnetita Maciça",
+    "long_description": "Magnetita Maciça Minério Zona Superior"
+  },
+  {
+    "code": "MAN",
+    "short_description": "Carb-qz-epidoto-cl x",
+    "long_description": "Carbonato-quartzo-epidoto-clorita xisto"
+  },
+  {
+    "code": "MANX",
+    "short_description": "Qz-ser-carb-cl x",
+    "long_description": "Quartzo-sericita-carbonato-clorita xisto"
+  },
+  {
+    "code": "MANXG",
+    "short_description": "MANX com mat carb",
+    "long_description": "MANX com material carbonoso subordinado"
+  },
+  {
+    "code": "MB",
+    "short_description": "Metadiabasica",
+    "long_description": "Metadiabasica"
+  },
+  {
+    "code": "MBA",
+    "short_description": "Metabasalto",
+    "long_description": "Metabasalto"
+  },
+  {
+    "code": "MBAX",
+    "short_description": "MBA Cloritizado",
+    "long_description": "Metabasalto cloritizado"
+  },
+  {
+    "code": "MBX",
+    "short_description": "Magnetita-bio xisto",
+    "long_description": "Magnetita-biotita xisto"
+  },
+  {
+    "code": "MCG",
+    "short_description": "Metaconglomerado",
+    "long_description": "Metaconglomerado"
+  },
+  {
+    "code": "MCH",
+    "short_description": "Metachert",
+    "long_description": "Metachert"
+  },
+  {
+    "code": "MCHC",
+    "short_description": "Metachert Carbonoso",
+    "long_description": "Metachert Carbonoso"
+  },
+  {
+    "code": "MCHFe",
+    "short_description": "Meta_ferruginoso",
+    "long_description": "Metachert Ferruginoso"
+  },
+  {
+    "code": "MCHGO",
+    "short_description": "Metachert Goehtitico",
+    "long_description": "Rocha formada por lâminas ou bandas de c"
+  },
+  {
+    "code": "MCHMN",
+    "short_description": "Metachert Manganes",
+    "long_description": "Metachert Manganesífero"
+  },
+  {
+    "code": "MCHP",
+    "short_description": "Meta_pelitico",
+    "long_description": "Metachert pelítico"
+  },
+  {
+    "code": "MCHPFe",
+    "short_description": "Meta_pelito_ferrug",
+    "long_description": "Metachert pelítico ferruginoso"
+  },
+  {
+    "code": "MCX",
+    "short_description": "Magnetita-clo xisto",
+    "long_description": "Magnetita clorita xisto"
+  },
+  {
+    "code": "MD",
+    "short_description": "Metadiabásio",
+    "long_description": "Metadiabásio"
+  },
+  {
+    "code": "MDX",
+    "short_description": "MD cloritizado",
+    "long_description": "Metadiabasio cloritizado"
+  },
+  {
+    "code": "MG",
+    "short_description": "Metagrauvaca",
+    "long_description": "Metagrauvaca"
+  },
+  {
+    "code": "MGHF",
+    "short_description": "Metagrauvaca HF",
+    "long_description": "Metagrauvaca HF"
+  },
+  {
+    "code": "MIL",
+    "short_description": "Milonito",
+    "long_description": "Milonito"
+  },
+  {
+    "code": "MMX",
+    "short_description": "Magnetita-musc xisto",
+    "long_description": "Magnetita-muscovita xisto"
+  },
+  {
+    "code": "MP",
+    "short_description": "Metapelito",
+    "long_description": "Metapelito"
+  },
+  {
+    "code": "MR",
+    "short_description": "Metarritmito",
+    "long_description": "Metarritmito"
+  },
+  {
+    "code": "MS",
+    "short_description": "Metasedimento Ind",
+    "long_description": "Metasedimentos Indiferenciados"
+  },
+  {
+    "code": "MVA",
+    "short_description": "Metavulcânica Ácida",
+    "long_description": "Metavulcânica Ácida"
+  },
+  {
+    "code": "PEG",
+    "short_description": "Pegmatito",
+    "long_description": "Pegmatito"
+  },
+  {
+    "code": "PHY",
+    "short_description": "Filito",
+    "long_description": "Filito"
+  },
+  {
+    "code": "PRX",
+    "short_description": "magnetita plag pirox",
+    "long_description": "magnetita plagioclasio piroxenio"
+  },
+  {
+    "code": "PRXG",
+    "short_description": "magnet plag pirox gr",
+    "long_description": "magnetira plagioclasio pirox granada"
+  },
+  {
+    "code": "QMX",
+    "short_description": "Quartzo Mica Xisto",
+    "long_description": "Quartzo Mica Xisto"
+  },
+  {
+    "code": "QTZ",
+    "short_description": "Quartzitos",
+    "long_description": "Quartzitos"
+  },
+  {
+    "code": "QZ",
+    "short_description": "Qz Indiferenciado",
+    "long_description": "Quartzo Indiferenciado"
+  },
+  {
+    "code": "QZF",
+    "short_description": "Quartzo Fume",
+    "long_description": "Quartzo Fume"
+  },
+  {
+    "code": "QZL",
+    "short_description": "Quartzo Leitoso",
+    "long_description": "Quartzo Leitoso"
+  },
+  {
+    "code": "QZS",
+    "short_description": "Quartzo - sulfeto",
+    "long_description": "Quartzo branco/fumê sulfeto disseminado"
+  },
+  {
+    "code": "RCX",
+    "short_description": "Roscoelita Xisto",
+    "long_description": "Roscoelita Xisto"
+  },
+  {
+    "code": "ROCK TYPES",
+    "short_description": "ALL",
+    "long_description": "Rock"
+  },
+  {
+    "code": "RP",
+    "short_description": "Ritmito pelitico",
+    "long_description": "Ritmito pelitico"
+  },
+  {
+    "code": "RPP",
+    "short_description": "Ritmito pelit-psamit",
+    "long_description": "Ritmito pelitico-psamitico"
+  },
+  {
+    "code": "RPPHF",
+    "short_description": "Meta-ritmito",
+    "long_description": "Meta-ritmito pelito-psamítico com alteração fílica"
+  },
+  {
+    "code": "S",
+    "short_description": "Sulfeto Maciço",
+    "long_description": "Sulfeto Maciço"
+  },
+  {
+    "code": "SAP",
+    "short_description": "Saprolito Indiferenc",
+    "long_description": "Saprolito Indiferenciado"
+  },
+  {
+    "code": "SEX",
+    "short_description": "Sericita-clorita X",
+    "long_description": "Sericita-clorita Xistos"
+  },
+  {
+    "code": "SF",
+    "short_description": "Minerio Macico Sulfe",
+    "long_description": "Minerio Macico Sulfetado"
+  },
+  {
+    "code": "SOLO",
+    "short_description": "Solo",
+    "long_description": "Solo"
+  },
+  {
+    "code": "SP",
+    "short_description": "Serpentinito",
+    "long_description": "Serpentinito"
+  },
+  {
+    "code": "SQA",
+    "short_description": "Unidade Sta Quiteria",
+    "long_description": "Unidade Sta Quiteria"
+  },
+  {
+    "code": "SQBX",
+    "short_description": "ser,qtz,biot,x",
+    "long_description": "Sericita-quartzo-biotita-xisto"
+  },
+  {
+    "code": "SX",
+    "short_description": "Sericita Xisto",
+    "long_description": "Sericita Xisto"
+  },
+  {
+    "code": "TUR",
+    "short_description": "Turmalinito",
+    "long_description": "Turmalinito"
+  },
+  {
+    "code": "TURX",
+    "short_description": "Turmalina Xisto",
+    "long_description": "Turmalina Xisto"
+  },
+  {
+    "code": "TX",
+    "short_description": "Talco Xisto",
+    "long_description": "Talco Xisto"
+  },
+  {
+    "code": "UM",
+    "short_description": "Ultramáfica",
+    "long_description": "Ultramáfica"
+  },
+  {
+    "code": "V1",
+    "short_description": "Venulações Brancas",
+    "long_description": "Venulações Brancas Submilimétricas"
+  },
+  {
+    "code": "V2",
+    "short_description": "V2",
+    "long_description": "V2"
+  },
+  {
+    "code": "V3",
+    "short_description": "Veios Venulações Qz",
+    "long_description": "Veios/Venulações com Qz e Carbonato"
+  },
+  {
+    "code": "V4",
+    "short_description": "Veios/Venulações Cem",
+    "long_description": "Veios/Venulações Centimétricas"
+  },
+  {
+    "code": "V5",
+    "short_description": "Veios/Venulações Mac",
+    "long_description": "Veios/Venulações Maciças"
+  },
+  {
+    "code": "V6",
+    "short_description": "Venulações Qz-carbon",
+    "long_description": "Venulações Qz-carbonáticas"
+  },
+  {
+    "code": "VCALC",
+    "short_description": "Veio de Calcita",
+    "long_description": "Veio de Calcita"
+  },
+  {
+    "code": "VCB",
+    "short_description": "Veio carbonatico ind",
+    "long_description": "Veio carbonatico indiferenciado"
+  },
+  {
+    "code": "VQC",
+    "short_description": "Veio de Qz Carb",
+    "long_description": "Veio de Quartzo Carbonato"
+  },
+  {
+    "code": "VQZ",
+    "short_description": "Veio de Quartzo Ind",
+    "long_description": "Veio de Quartzo Indiferenciado"
+  },
+  {
+    "code": "VQZCB1",
+    "short_description": "Veio Qz-carb acinz",
+    "long_description": "Veio quartzo carbonato acinzentado"
+  },
+  {
+    "code": "VQZCB2",
+    "short_description": "Veio Qz Leitoso",
+    "long_description": "Veio de Quartzo Leitoso"
+  },
+  {
+    "code": "VQZMAG",
+    "short_description": "Veio Quartzo Mag",
+    "long_description": "Veio Quartzo Mag"
+  },
+  {
+    "code": "VQZS",
+    "short_description": "Veio de quartzo",
+    "long_description": "Veio de quartzo cinza fumê e/ou  branco"
+  },
+  {
+    "code": "VQZSAC",
+    "short_description": "Veio qtzo sacaroidal",
+    "long_description": "Veio de quartzo sacaroidal"
+  },
+  {
+    "code": "X",
+    "short_description": "Xisto",
+    "long_description": "Xisto"
+  },
+  {
+    "code": "X1",
+    "short_description": "Carb-qz-ser-x",
+    "long_description": "Carb-quartzo-sericita xisto com grafita"
+  },
+  {
+    "code": "X1CBO",
+    "short_description": "X1CBO",
+    "long_description": "X1 Carbonático"
+  },
+  {
+    "code": "X1CL",
+    "short_description": "Alt Hidrotermal X1",
+    "long_description": "Alteração Hidrotermal X1"
+  },
+  {
+    "code": "X1CLO",
+    "short_description": "X1CLO",
+    "long_description": "X1 Clorítico"
+  },
+  {
+    "code": "X1SER",
+    "short_description": "X1SER",
+    "long_description": "X1 Sericítico"
+  },
+  {
+    "code": "X2",
+    "short_description": "Qz-carb-ser xisto",
+    "long_description": "Quartzo-carbonato-sericita xisto"
+  },
+  {
+    "code": "X2CL",
+    "short_description": "Ser-cl-qz-carb x",
+    "long_description": "Sericita-clorita-quartzo-carbonato xisto"
+  },
+  {
+    "code": "X2CLG",
+    "short_description": "Ser-cl-qz-carb x car",
+    "long_description": "Ser-cl-qz-carb xisto com mat carb"
+  },
+  {
+    "code": "X2S",
+    "short_description": "Qz-ank-ser-x c/ sulf",
+    "long_description": "Qz-ankerita-ser-xisto com sulf associado"
+  },
+  {
+    "code": "X3",
+    "short_description": "Qz-carb-cl- x",
+    "long_description": "Quartzo-carbonato-talco-clorita xisto"
+  },
+  {
+    "code": "X3CB",
+    "short_description": "Carbon em Ultramáfic",
+    "long_description": "Zona de carbonatacao sobre ultramáficas"
+  },
+  {
+    "code": "X3TL",
+    "short_description": "Qz-carb-tc-cl x",
+    "long_description": "Quartzo-carbonato-talco-clorita xisto"
+  },
+  {
+    "code": "XBS",
+    "short_description": "Qz carb biot ser x",
+    "long_description": "Quartzo carbonato biotita sericita xisto"
+  },
+  {
+    "code": "XG",
+    "short_description": "Xisto carbonoso",
+    "long_description": "Xisto carbonoso"
+  },
+  {
+    "code": "XMN",
+    "short_description": "Xisto manganesífero",
+    "long_description": "Xisto manganesífero cinza escuro a negro"
+  },
+  {
+    "code": "XS",
+    "short_description": "Cr_plag-cl-ser-qz x",
+    "long_description": "Carb-plagio-clorita-ser-quartzo xisto"
+  },
+  {
+    "code": "XSCL",
+    "short_description": "Alt Hidrotermal XS",
+    "long_description": "Rocha de alteração hidrotermal sobre XS"
+  },
+  {
+    "code": "XSS",
+    "short_description": "Metag-sulf",
+    "long_description": "Metagrauvaca sulfetada"
+  },
+  {
+    "code": "XSX2",
+    "short_description": "Metag-ser",
+    "long_description": "Metagrauvaca sericitizada (alteração hidrotermal elevada)"
+  },
+  {
+    "code": "XTC",
+    "short_description": "Xisto carbonático",
+    "long_description": "Xisto carbonático"
+  },
+  {
+    "code": "XTFe",
+    "short_description": "Xisto ferruginoso",
+    "long_description": "Xisto ferruginoso"
+  },
+  {
+    "code": "ZC",
+    "short_description": "GXN E MG",
+    "long_description": "Material brechado e/ou foliação/fratura em GXN e MG."
+  },
+  {
+    "code": "ZCG",
+    "short_description": "Cis sobre Fil Carb",
+    "long_description": "Cisalhamento sobre filito carb"
+  },
+  {
+    "code": "ZCM",
+    "short_description": "Cis sobre MGV",
+    "long_description": "Cisalhamento sobre MGV"
+  },
+  {
+    "code": "ZS",
+    "short_description": "Zona Sericítica",
+    "long_description": "Zona Sericítica"
+  }
+]

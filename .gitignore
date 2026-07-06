@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+.venv/
+
+# Environment variables
+.env
+
+# Output data (generated pipeline results)
+output/
+
+# User schema definitions
+schemas/
+
+# Source PDFs
+pdfs/*.pdf
+
+# Test artifacts
+testes/**/*.json
+testes/**/*.xlsx
+testes/**/*.md
+
+# Personal notes
+AGENTS.md
+
+# OS
+.DS_Store
+Thumbs.db

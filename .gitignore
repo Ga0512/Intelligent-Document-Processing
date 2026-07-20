@@ -20,6 +20,7 @@ schemas/
 
 # Source PDFs
 pdfs/*.pdf
+pdfs/
 
 # Test artifacts
 testes/**/*.json

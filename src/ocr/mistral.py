@@ -25,7 +25,7 @@ def _load_key(path: Path) -> str:
 def run(file_path: str) -> list[dict]:
     f = Path(file_path)
     api_key = _load_key(Path(".env"))
-    client = Mistral(api_key=api_key)
+    client = Mistral(api_key=api_key, timeout_ms=300000)
 
     # Chunk PDFs grandes (>50 paginas)
     import fitz

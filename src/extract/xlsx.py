@@ -1,7 +1,25 @@
+import re
 from typing import Any
 from openpyxl import Workbook
 
 from ..models import Document, TableBlock
+
+
+def _sanitize(val: Any) -> Any:
+    """Remove caracteres que quebram openpyxl (ANSI codes, LaTeX, etc)."""
+    if isinstance(val, str):
+        v = val
+        # ANSI escape codes
+        v = re.sub(r'\x1b\[[0-9;]*[a-zA-Z]', '', v)
+        # ANSI reset ([0m)
+        v = v.replace('\x1b', '').replace('[0m', '').replace('[0;0m', '')
+        # LaTeX inline math
+        v = re.sub(r'\$\$.*?\$\$', '', v, flags=re.DOTALL)
+        v = v.replace('$$', '')
+        # Truncate to openpyxl max cell length
+        v = v[:32767]
+        return v
+    return val
 
 
 def _table_chars(tbl: TableBlock) -> int:
@@ -41,9 +59,9 @@ def build_xlsx(doc: Document, xlsx_path: str):
             has_sheets = True
 
             if tbl.headers:
-                ws.append(tbl.headers)
+                ws.append([_sanitize(h) for h in tbl.headers])
             for row in tbl.rows:
-                ws.append(row)
+                ws.append([_sanitize(c) for c in row])
 
     if not has_sheets:
         default.title = "NoTables"
@@ -72,9 +90,9 @@ def build_custom_xlsx(data: dict[str, dict[str, list[dict[str, Any]]]], xlsx_pat
             continue
         ws = wb.create_sheet(title=page_key[:31])
         has_sheets = True
-        ws.append(list(rows[0].keys()))
+        ws.append([_sanitize(k) for k in rows[0].keys()])
         for row in rows:
-            ws.append(list(row.values()))
+            ws.append([_sanitize(v) for v in row.values()])
 
     if not has_sheets:
         default.title = "NoData"

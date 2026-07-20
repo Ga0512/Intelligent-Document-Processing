@@ -105,7 +105,9 @@ def _parse_json(text: str) -> dict:
     text = re.sub(r"^```json\s*|\s*```$", "", text, flags=re.MULTILINE)
     text = re.sub(r"^```\s*|\s*```$", "", text, flags=re.MULTILINE)
     try:
-        return json.loads(text)
+        result = json.loads(text)
+        if isinstance(result, dict):
+            return result
     except json.JSONDecodeError:
         match = re.search(r'\{.*\}', text, re.DOTALL)
         if match:

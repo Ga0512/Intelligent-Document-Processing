@@ -49,7 +49,7 @@ class _CostTracker:
     def total(self):
         return self.ocr_cost + self.classify_cost + self.extract_cost
 
-    def to_xlsx(self, path: str):
+    def to_xlsx(self, path: str, elapsed: float | None = None):
         from openpyxl import Workbook
         wb = Workbook()
         ws = wb.active
@@ -66,6 +66,9 @@ class _CostTracker:
         ws.append(["Custom Extraction", "Input tokens", self.extract_tokens_in])
         ws.append(["Custom Extraction", "Output tokens", self.extract_tokens_out])
         ws.append(["Custom Extraction", "Cost", self.extract_cost])
+        if elapsed is not None:
+            ws.append(["Tempo", "segundos", round(elapsed)])
+            ws.append(["Tempo", "minutos", round(elapsed / 60, 1)])
         ws.append(["Total", "", self.total])
         pages = self.ocr_pages or 1
         ws.append(["Media por pagina", "", self.total / pages])

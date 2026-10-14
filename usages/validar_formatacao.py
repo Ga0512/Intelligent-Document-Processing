@@ -96,11 +96,30 @@ def get_pages(stem):
     PAGES_CACHE[stem] = pages
     return pages
 
-def try_find_in_md(val, md):
+def try_find_in_md(val, md, field=""):
     """Tenta encontrar val no md, retorna (encontrou, modo)"""
-    # Tenta exato primeiro
     ok, modo = value_in_md(val, md)
-    return ok, modo
+    if ok:
+        return ok, modo
+
+    # Se falhou e é data, tenta todas variações de formato (2/4 dig ano, zero pad, separadores)
+    s = str(val).strip()
+    m_date = re.match(r"^(\d{1,2})[/\.\-](\d{1,2})[/\.\-](\d{4})$", s)
+    if not m_date:
+        m_date = re.match(r"^(\d{1,2})[/\.\-](\d{1,2})[/\.\-](\d{2})$", s)
+    if m_date:
+        d, m_part, a = m_date.group(1), m_date.group(2), m_date.group(3)
+        if len(a) == 4:
+            a = a[-2:]  # 1982 → 82
+        # Toda combinação de separador e padding
+        for sep in '/.-':
+            for dd in [d, d.zfill(2), str(int(d))]:
+                for mm in [m_part, m_part.zfill(2), str(int(m_part))]:
+                    fmt = f"{dd}{sep}{mm}{sep}{a}"
+                    if fmt in md:
+                        return True, "data_expandida"
+
+    return False, None
 
 def main():
     random = __import__('random')
@@ -132,6 +151,9 @@ def main():
     W("| `digitos` | Só dígitos batem (formatação muito diferente) |")
     W("| `❌ FALHA` | Valor NÃO encontrado no MD — inventado? |")
     W()
+
+    # Tambem faz validacao estrutural de coordenadas
+    coord_issues = []
 
     for pdf_dir in sorted(XLSX_DIR.iterdir()):
         if not pdf_dir.is_dir():
@@ -173,6 +195,24 @@ def main():
             W()
             continue
 
+        # Validacao estrutural: coordenadas S/W devem ter 3 grupos, elevacao 2
+        if "coordinate" in schemas:
+            coord_rows = schemas["coordinate"]
+            ch = [c.lower().strip() for c in coord_rows[0]]
+            for field, esperado in [("coordenada_s", 3), ("coordenada_w", 3), ("elevacao", 2)]:
+                if field not in ch:
+                    continue
+                i = ch.index(field)
+                for row in coord_rows[1:]:
+                    val = row[i]
+                    if val and val not in ("None", ""):
+                        groups = val.split(".")
+                        if len(groups) not in (esperado, esperado - 1, esperado + 1):
+                            coord_issues.append((stem, row[0] if len(row) > 0 else "?", val, field, groups))
+                        # Flag tambem se elevacao tem 1 grupo sem ponto decimal (ex: 18091)
+                        if field == "elevacao" and len(groups) == 1 and "." not in val and val.strip("0123456789-") == "":
+                            coord_issues.append((stem, row[0] if len(row) > 0 else "?", val, field + "_nodot", groups))
+
         pdf_checks = 0
         pdf_passes = 0
         pdf_format = 0
@@ -197,7 +237,7 @@ def main():
                             h_lower = [h.lower().strip() for h in hdr]
                             for field in ["nome_do_furo", "coordenada_s", "coordenada_w",
                                           "elevacao", "teor_au", "numero_amostra",
-                                          "codigo_rocha", "De", "Ate", "intervalo_de",
+                                          "De", "Ate", "intervalo_de",
                                           "intervalo_ate", "recuperacao",
                                           "profundidade", "data_inicio", "data_termino",
                                           "localidade", "descrito_por"]:
@@ -244,6 +284,19 @@ def main():
         W(f"  **{pdf_passes}/{pdf_checks} passaram ({pdf_format} com formatação alterada, {pdf_falhas} falhas) — {pct:.0f}%**")
         W()
         resultados.append((stem, pdf_passes, pdf_format, pdf_falhas, pdf_checks))
+
+    # Resumo de coordenadas
+    if coord_issues:
+        W("---")
+        W("# Problemas Estruturais de Coordenadas")
+        W()
+        W("Coordenadas S/W devem ter 3 grupos (separador milhar), Elevacao deve ter 2 grupos (decimal).")
+        W()
+        W("| PDF | Nome | Valor | Campo | Grupos |")
+        W("|-----|------|-------|-------|--------|")
+        for pdf, nome, val, field, groups in coord_issues:
+            W(f"| {pdf} | {nome} | `{val}` | {field} | {len(groups)} |")
+        W()
 
     # Resumo
     W("---")

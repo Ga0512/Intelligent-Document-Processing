@@ -112,6 +112,13 @@ class AngloDoc:
             raise RuntimeError("Nenhuma página. Execute .ocr() primeiro.")
 
         doc_path = self._resolve(".document.json")
+
+        # Clean up partial progress on force
+        if force:
+            partial = Path(str(doc_path) + ".partial")
+            if partial.exists():
+                partial.unlink()
+
         if not force and doc_path.exists():
             print(f"Cache hit: {doc_path}")
             self.doc = Document.model_validate_json(doc_path.read_text())

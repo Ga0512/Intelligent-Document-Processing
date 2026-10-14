@@ -54,6 +54,11 @@ SCHEMAS: list[dict] = [
         "name": "estrutura",
         "context": "Angulo entre xistosidade/aleitamento e eixo do furo. Extraia da coluna S1/S2 ou do texto 'formam angulo de X°'. NAO extraia codigos de rocha (X1, X2, FF, manx) como S1/S2.",
     },
+    {
+        "path": "schemas/tabelas/survey.md",
+        "name": "survey",
+        "context": "Levantamento de desvio do furo (azimute/inclinacao por profundidade). TRANSCREVA os numeros exatamente como escritos: nunca converta pes em metros nem o contrario. Inclinacao em grau-minuto-segundo vira decimal com 4 casas (- 82 graus 23' 16\" -> -82.3878), preservando o sinal do documento. Dois cenarios: (1) COM survey (tabela LEVANTAMENTO PELO TRO-PARI na folha): linha inicial DEPTH=0 com INCLINACAO e DIRECAO do cabecalho e TEST_TYPE_CODE = o instrumento (TRO-PARI, nao NI), depois uma linha por leitura da tabela. NAO crie linha terminal na profundidade total quando o levantamento parar antes (cabecalho 937, ultima leitura 850): transcreva so as leituras reais. (2) SEM survey: exatamente 2 linhas, ambas com TEST_TYPE_CODE=NI: DEPTH=0 com INCLINACAO e DIRECAO do cabecalho, e DEPTH=profundidade total do cabecalho repetindo os MESMOS valores de INCLINACAO e RUMO_VERDADEIRO da linha zero. Se o cabecalho NAO trouxer a profundidade total, use o maior valor final ja escrito na pagina: o fim do ultimo intervalo de DE-A ou de recuperacao (ex.: \"267.0' - 273.0' = 57%\" -> 273.0). Isso e leitura do documento, nao calculo. So use null se a pagina nao tiver nenhum intervalo. TEST_TYPE_CODE nunca nulo: sem levantamento medido, use NI.",
+    },
 ]
 
 PDFS_DIR = _PROJECT / "pdfs"

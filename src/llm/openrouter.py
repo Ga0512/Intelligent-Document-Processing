@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -23,12 +24,15 @@ def run(pages: list[dict], system_prompt: str,
     client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
     model = model or _DEFAULT_MODEL
 
+    partial_path = Path(doc_path + ".run") if doc_path else None
+
     results = []
-    total = len(pages)
     for i, pg in enumerate(pages):
-        print(f"  Classifying page {pg['index']+1}/{total}...", flush=True)
+        print(f"  Classifying page {pg['index']+1}...", flush=True)
         parsed = _classify_with_retry(client, pg, system_prompt, model, 0)
         results.append(parsed)
+        if partial_path:
+            partial_path.write_text(json.dumps(results, indent=2))
     return results
 
 

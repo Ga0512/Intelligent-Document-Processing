@@ -20,6 +20,13 @@ import openpyxl
 _COL_COORD = {"coordenada_s", "coordenada_w"}
 _COL_FURO = {"nome_do_furo"}
 _COL_DATA = {"data_inicio", "data_termino", "data_descricao"}
+# Colunas numericas: string que E um numero vira numero (o resto fica texto).
+# `de`/`inclinacao`/`s1` carregam texto de verdade ("horizontal", "bif", "boca"),
+# entao a conversao e por valor, nunca por coluna.
+_COL_NUM = {"elevacao", "profundidade", "de", "ate", "depth",
+            "intervalo_inicio", "intervalo_fim", "inicio", "fim",
+            "teor_au", "teor_as2o3", "teor_s", "percentual_recuperado",
+            "compr_teste", "compr_amostra", "inclinacao", "s1", "s2"}
 
 
 def _is_text(val) -> bool:
@@ -66,6 +73,26 @@ def _normalizar_coordenada(val) -> str:
     ))
 
 
+def _to_number(val):
+    """Converte para numero se a string for um numero; senao devolve como veio.
+
+    Aceita virgula decimal (`0,00`, `-90,0000`) e milhar com ponto quando ha
+    virgula decimal (`1.234,56`). `24.363` e decimal, nao milhar — e como a
+    elevacao aparece no documento (`24.363 m`)."""
+    if isinstance(val, (int, float)):
+        return val
+    s = str(val).strip()
+    if not s:
+        return val
+    if "," in s:
+        s = s.replace(".", "").replace(",", ".")
+    try:
+        f = float(s)
+    except ValueError:
+        return val
+    return int(f) if f.is_integer() and "." not in s else f
+
+
 def _normalizar_furo(val: str) -> str:
     """Normaliza nome do furo: prefixo maiusculo, traco, numero.
 
@@ -94,6 +121,10 @@ def normalizar(xlsx_path: Path):
             val = cell.value
             if val is None:
                 continue
+            if isinstance(val, str) and val.strip().lower() in ("null", "none"):
+                cell.value = None
+                changes += 1
+                continue
             col_idx = cell.column - 1
             if col_idx >= len(headers):
                 continue
@@ -116,6 +147,15 @@ def normalizar(xlsx_path: Path):
             # Furo
             if col_name in _COL_FURO:
                 novo = _normalizar_furo(val)
+
+            # Numerico: texto que e numero vira numero (alinha a direita no Excel)
+            if col_name in _COL_NUM:
+                num = _to_number(val)
+                if not isinstance(num, str):
+                    if num != val or isinstance(val, str):
+                        cell.value = num
+                        changes += 1
+                    continue
 
             if novo != str(val):
                 cell.value = novo

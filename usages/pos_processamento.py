@@ -211,6 +211,9 @@ _RUMO_NUMS = re.compile(r"\d+")
 _CARDEAIS = ("N", "S", "E", "W")
 
 
+_FINAL_DIGITO = re.compile(r"['\u2032]\s*\d{1,2}\s*$")
+
+
 def rumo_motivo(v) -> str | None:
     """Por que este rumo é impossível, ou None se passa na geometria."""
     s = str(v or "").strip()
@@ -236,6 +239,15 @@ def rumo_motivo(v) -> str | None:
         return f"segundo {nums[2]} > 59"
     if fora:
         return "letra fora de N/S/E/W: " + "/".join(sorted(set(fora)))
+    # A estrutura é `N/S grau ° minuto ' W/E`. Um dígito solto DEPOIS do
+    # marcador de minuto está na posição da letra final, não é segundo — o
+    # `W` lido como `1`. Sem olhar a posição, `n 0º 35' 1` passa como
+    # 0°35'01" e o erro fica invisível (foi o caso do R-626).
+    # Só vale depois do minuto: em `n 28º 4` o dígito vem depois do GRAU e é
+    # o minuto, e em `n 51' - 16` vem depois de um traço — nesses dois falta
+    # a letra, que o documento às vezes não traz, e inventá-la seria adivinhar.
+    if _FINAL_DIGITO.search(s) and not re.search(r"[A-Za-z]\\s*$", s):
+        return "letra final lida como dígito"
     return None
 
 
@@ -349,6 +361,29 @@ def rumo_inicial(v, maioria):
     if novo and not rumo_motivo(novo):
         return novo, f"`{m.group(1)}` = `{maioria}` (maioria do furo) + {por}"
     return None, "não fica válido nem com o separador de grau"
+
+
+def rumo_final(v, maioria):
+    """A letra cardeal final lida como dígito, decidida pela maioria do furo.
+
+    `N 0°35' W` sai `n 0º 35' 1`: o `W` virou `1`. A posição é que denuncia —
+    depois do minuto só cabe a letra. Qual letra é vem da maioria das leituras
+    válidas do furo (e da DIREÇÃO do cabeçalho), nunca de um mapa dígito→letra.
+
+    Nos furos sem levantamento — só boca e fundo, a mesma leitura repetida — a
+    única fonte é o cabeçalho; sem ele, fica para revisão.
+    """
+    s = str(v or "")
+    m = _FINAL_DIGITO.search(s)
+    if not m:
+        return None, "não termina em dígito depois do minuto"
+    if not maioria:
+        return None, "furo sem maioria clara para a letra final"
+    cand = s[:m.start()] + s[m.start():].replace(
+        re.search(r"\d{1,2}", m.group()).group(), maioria.lower(), 1)
+    if rumo_motivo(cand):
+        return None, "não fica válido com a letra da maioria"
+    return cand, f"dígito final = `{maioria}` (maioria do furo)"
 
 
 def rumo_votos(valores):
@@ -1322,7 +1357,8 @@ def main() -> None:
                         antes = str(cell.value)
                         for regra in (rumo_grau_zero,
                                       lambda x: rumo_letra(x, ini, fim),
-                                      lambda x: rumo_inicial(x, _maioria(ini))):
+                                      lambda x: rumo_inicial(x, _maioria(ini)),
+                                      lambda x: rumo_final(x, _maioria(fim))):
                             novo_v, por = regra(antes)
                             if novo_v and not rumo_motivo(novo_v):
                                 cell.value = novo_v

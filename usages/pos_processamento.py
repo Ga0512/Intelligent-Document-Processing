@@ -468,6 +468,11 @@ def inclinacao_do_md(md: str) -> dict:
         if m.group(4) is not None:
             continue                      # marcador correto: extração confiável
         d = m.group(3)
+        # Só grupos de 4-5 dígitos. Tentei estender para 3 e dá falso
+        # positivo: no `R_379_438` pág 44 o intervalo de profundidade
+        # `60.0' - 112'` casa com o padrão e `112` seria lido como 11°2'.
+        # O caso que ficou de fora é o R-637, cuja inclinação o OCR escreve
+        # sem apóstrofo (`100' - 120 N 83o 00' W`) e a regex não alcança.
         if not 4 <= len(d) <= 5:
             continue
         g, mi = int(d[:-3]), int(d[-2:])
@@ -1304,10 +1309,21 @@ def main() -> None:
                         nm = str(row[h[fc0]].value or "").strip().upper()
                         d_cab, i_cab = cab.get(nm, (None, None))
                         pg0 = row[h["pagina"]].value if "pagina" in h else ""
-                        if _vazio(cell.value) and not _vazio(d_cab):
+                        # O cabeçalho é fonte CANDIDATA, não autorização para
+                        # copiar qualquer DIREÇÃO: o R-646 tem `DIREÇÃO B` (a
+                        # direção não saiu no OCR, sobrou uma letra solta) e
+                        # copiar isso põe ruído na boca como se fosse dado.
+                        serve = (not _vazio(d_cab)
+                                 and rumo_motivo(d_cab) not in ("sem número",
+                                                                "sem letra cardeal"))
+                        if _vazio(cell.value) and serve:
                             cell.value = d_cab
                             changes.append(f"- `{fname}` pág {pg0} {nm}: boca do furo "
                                            f"rumo_verdadeiro ← `{d_cab}` (cabeçalho do furo)")
+                        elif _vazio(cell.value) and not _vazio(d_cab):
+                            rumo_diag.append(f"- `{fname}` pág {pg0} {nm}: boca do furo vazia "
+                                             f"e o cabeçalho traz `{d_cab}`, que não é um rumo "
+                                             f"— fica vazio, revisar no PDF")
                         ic = row[h["inclinacao"]] if "inclinacao" in h else None
                         if ic is not None and _vazio(ic.value) and not _vazio(i_cab):
                             ic.value = i_cab

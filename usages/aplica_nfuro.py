@@ -4,6 +4,10 @@
 
 Entradas (revisadas por pessoa, em output/):
   diagnostico_furo_<stem>.csv    pagina → correcao_sugerida (nome do furo)
+  decisoes_rumo_<stem>.csv       opcional; rumo lido na imagem pela pessoa
+      pagina,furo,rumo_errado,rumo_certo,motivo
+      (o diagnostico_rumo.py REGENERA o seu próprio CSV; as decisões ficam
+       neste arquivo justamente para não serem sobrescritas)
   correcoes_valor_<stem>.csv     opcional; correções de valor:
       arquivo,pagina,furo,numero_amostra,campo,valor_errado,valor_certo,motivo
       - por linha:  pagina=13, numero_amostra=11478, campo=intervalo_fim, 23 → 28
@@ -95,6 +99,57 @@ def renomeia(stg: Path, mapa: dict[int, str]) -> None:
         wb.save(f)
 
 
+def _igual(atual, errado: str) -> bool:
+    """O valor da célula é o que o CSV chama de errado? Numérico quando os dois
+    são número (`23` == `23.0`), texto comparado literalmente — o rumo é string
+    (`s 51º56' t`) e um float() nele levantaria ValueError."""
+    try:
+        return float(atual) == float(errado)
+    except (TypeError, ValueError):
+        return str(atual).strip() == errado.strip()
+
+
+def aplica_decisoes_rumo(stg: Path, stem: str) -> None:
+    """Aplica output/decisoes_rumo_<stem>.csv ao survey.
+
+    São as correções de rumo que as regras geométricas do passo 6 não resolvem
+    e que uma pessoa leu na imagem do PDF (`t`=W no R-609, o `3` inicial = S,
+    `500°14'0` = S 56°14' E). O diagnóstico REGENERA o seu CSV a cada rodada,
+    então as decisões moram num arquivo próprio: aqui elas são reaplicadas e o
+    resultado nunca depende de alguém repetir a revisão.
+
+    Roda antes do pos_processamento: com o valor já correto, as regras do passo
+    6 o encontram válido e não mexem nele.
+    """
+    dc = ROOT / "output" / f"decisoes_rumo_{stem}.csv"
+    if not dc.exists():
+        return
+    with open(dc, encoding="utf-8") as fh:
+        dec = [d for d in csv.DictReader(fh) if d["rumo_certo"] != d["rumo_errado"]]
+    if not dec:
+        return
+    f = stg / f"{stem}.survey.xlsx"
+    wb = openpyxl.load_workbook(f)
+    ws = wb.active
+    h = [str(x.value).strip().lower() if x.value else "" for x in ws[1]]
+    i_f, i_r = h.index("bhid"), h.index("rumo_verdadeiro")
+    i_p = h.index("pagina") if "pagina" in h else None
+    for d in dec:
+        n = 0
+        for r in ws.iter_rows(min_row=2):
+            if str(r[i_f].value or "").strip().upper() != d["furo"].strip().upper():
+                continue
+            if str(r[i_r].value or "").strip() != d["rumo_errado"].strip():
+                continue
+            if i_p is not None and d["pagina"] not in ("", "*") and str(r[i_p].value) != d["pagina"]:
+                continue
+            r[i_r].value = d["rumo_certo"]
+            n += 1
+        print(f"  rumo {d['furo']} `{d['rumo_errado']}` -> `{d['rumo_certo']}`: {n} linha(s)"
+              + ("" if n else "   (não encontrada — o valor já mudou?)"))
+    wb.save(f)
+
+
 def corrige_valores(stg: Path, stem: str) -> None:
     cv = ROOT / "output" / f"correcoes_valor_{stem}.csv"
     if not cv.exists():
@@ -133,7 +188,7 @@ def corrige_valores(stg: Path, stem: str) -> None:
             if c["numero_amostra"] and str(v.get("numero_amostra")) != c["numero_amostra"]:
                 continue
             atual = v.get(c["campo"])
-            if atual is not None and float(atual) == float(c["valor_errado"]):
+            if atual is not None and _igual(atual, c["valor_errado"]):
                 r[h.index(c["campo"])].value = _num(c["valor_certo"])
                 achou += 1
         wb.save(f)
@@ -154,6 +209,7 @@ def main() -> None:
         shutil.copytree(ROOT / "output/xlsx" / pasta, stg / stem)
         renomeia(stg / stem, mapa)
         corrige_valores(stg / stem, stem)
+        aplica_decisoes_rumo(stg / stem, stem)
         rc = subprocess.call([sys.executable, str(ROOT / "usages/pos_processamento.py"),
                               "--pdfs", stem, "--src", str(stg), "--out", str(out)], cwd=ROOT)
         if rc:

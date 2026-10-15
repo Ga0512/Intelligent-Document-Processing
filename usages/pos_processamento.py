@@ -406,6 +406,49 @@ def rumo_formata(v):
     return f"{a} {g}°{m:02d}'{seg} {b}"
 
 
+# Inclinação: o mesmo `°` lido como dígito que estraga o rumo, estraga a
+# inclinação da célula ao lado — `- 13900'` é `-13°00'`, e o modelo gravou
+# -139. O valor não dá para recuperar do XLSX: -139 poderia ser 139°00' ou
+# 13°90'. A fonte é o markdown do OCR, casado por PÁGINA + PROFUNDIDADE
+# (nunca por posição de linha — é o que o levantamento de QA pede).
+#
+# Trava: só corrige onde o markdown traz o marcador CORROMPIDO. Onde o `°`
+# saiu correto a extração está boa, e uma divergência ali é falso casamento —
+# na pág 148 do `881 - R1008` a tabela tem uma coluna de intervalo a mais e a
+# profundidade `73,7` do intervalo casava com a inclinação da linha seguinte.
+_INC_PAR = re.compile(
+    r"(\d+(?:[.,]\d+)?)\s*(?:m\b|['′])?\s*\|?\s*"      # profundidade
+    r"([+-])\s*(\d{1,5})\s*(?:[º°]\s*(\d{1,2}))?\s*['′]")
+
+
+def inclinacao_do_md(md: str) -> dict:
+    """`{profundidade: inclinação decimal}` das leituras com marcador corrompido.
+
+    `- 01900'` = 01|9|00 = -1,0 — o corte é em len-3, igual ao do rumo: o
+    dígito do meio é o separador, qualquer que seja. Profundidade que apareça
+    com duas inclinações diferentes é descartada.
+    """
+    out: dict = {}
+    for m in _INC_PAR.finditer(md or ""):
+        if m.group(4) is not None:
+            continue                      # marcador correto: extração confiável
+        d = m.group(3)
+        if not 4 <= len(d) <= 5:
+            continue
+        g, mi = int(d[:-3]), int(d[-2:])
+        if g > 90 or mi > 59:
+            continue
+        v = g + mi / 60
+        if m.group(2) == "-":
+            v = -v
+        k = round(float(m.group(1).replace(",", ".")), 2)
+        if k in out and out[k] is not None and abs(out[k] - v) > 1e-9:
+            out[k] = None
+        else:
+            out.setdefault(k, v)
+    return {k: v for k, v in out.items() if v is not None}
+
+
 def normalize_rumo(v: str) -> str | None:
     """Normaliza rumo_verdadeiro: formato `{N|S} {graus}°{min}' {E|W}`.
     - Ruído puro (sem N/S, sem grau) → None
@@ -1206,6 +1249,10 @@ def main() -> None:
                     d_cab = cab.get(fu, (None, None))[0]
                     votos[fu] = rumo_votos(vals + ([d_cab] if d_cab else []))
 
+        # Inclinação correta por página, só onde o marcador de grau veio
+        # corrompido no OCR (ver inclinacao_do_md)
+        inc_md = {pg: inclinacao_do_md(md) for pg, md in md_by_page.items()}
+
         # 6. Normalizar rumo_verdadeiro (survey)
         for fname, (wb, _) in wbs.items():
             for ws in wb.worksheets:
@@ -1234,6 +1281,23 @@ def main() -> None:
                         if _vazio(cell.value) and _vazio(d_cab):
                             rumo_diag.append(f"- `{fname}` pág {pg0} {nm}: boca do furo sem "
                                              f"rumo e o cabeçalho também não tem — revisar no PDF")
+                    # passo D: inclinação cujo separador de grau o OCR
+                    # corrompeu, recuperada do markdown pela chave
+                    # página + profundidade
+                    ic2 = row[h["inclinacao"]] if "inclinacao" in h else None
+                    pgi = row[h["pagina"]].value if "pagina" in h else None
+                    if ic2 is not None and dep is not None:
+                        try:
+                            atual = float(str(ic2.value).replace(",", "."))
+                            certo = inc_md.get(int(pgi), {}).get(round(float(dep), 2))
+                        except (TypeError, ValueError):
+                            certo = None
+                        if certo is not None and abs(atual - certo) >= 0.01:
+                            nmi = str(row[h[fc0]].value or "") if fc0 else ""
+                            changes.append(f"- `{fname}` pág {pgi} {nmi}: inclinacao "
+                                           f"`{ic2.value}` → `{round(certo, 4)}` — "
+                                           f"separador de grau corrompido no OCR")
+                            ic2.value = round(certo, 4)
                     if cell.value is None:
                         continue
                     old = str(cell.value).strip()

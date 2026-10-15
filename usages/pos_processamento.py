@@ -489,6 +489,33 @@ def inclinacao_do_md(md: str) -> dict:
     return {k: v for k, v in out.items() if v is not None}
 
 
+# Inclinação: validação por GEOMETRIA, igual à do rumo. Um furo inclina de 0 a
+# 90 graus (o sinal dá o sentido), ou a célula traz `horizontal`/`vertical` por
+# extenso. O que viola isso é erro de OCR ou rótulo copiado como valor: a pág
+# 167 do `R_442_523` traz `INCLINAÇÃO Inclinação` e o rótulo chegou ao XLSX.
+# Esta função só DIAGNOSTICA — não altera nenhum valor.
+_INC_PALAVRA = ("horizontal", "vertical")
+
+
+def inclinacao_motivo(v) -> str | None:
+    """Por que esta inclinação é impossível, ou None se passa na geometria."""
+    s = str(v or "").strip()
+    if not s:
+        return "vazio"
+    nu = re.sub(r"[^a-z]", "", s.lower())
+    if nu in _INC_PALAVRA:
+        # `horizontal.` (pág 171) é fiel ao documento, mas sai do conjunto de
+        # valores do campo: vira sugestão de formato, não erro de leitura.
+        return None if s.lower() == nu else f"`{s}` com ruído em volta de `{nu}`"
+    try:
+        x = float(s.replace(",", "."))
+    except ValueError:
+        return f"não é número nem {'/'.join(_INC_PALAVRA)}: `{s}`"
+    if not -90 <= x <= 90:
+        return f"{x} fora de -90..90"
+    return None
+
+
 def normalize_rumo(v: str) -> str | None:
     """Normaliza rumo_verdadeiro: formato `{N|S} {graus}°{min}' {E|W}`.
     - Ruído puro (sem N/S, sem grau) → None

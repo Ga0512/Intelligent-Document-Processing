@@ -367,6 +367,45 @@ def rumo_votos(valores):
     return ini, fim
 
 
+# Formato canônico do rumo: letra n/s, grau, `°`, minuto de 2 dígitos,
+# `'`, segundo opcional com `"`, letra w/e. Ex.: `n 36°52' w`.
+_RUMO_CANON = re.compile(r"^[ns] \d{1,2}°\d{2}'(?:\d{2}\")? [we]$")
+
+
+def rumo_formata(v):
+    """Põe o rumo no formato canônico `n 36°52' w`, sem mudar o valor.
+
+    Unifica `º` e `°`, tira os espaços de dentro, completa o minuto
+    ausente com `00'` e troca por marcador o traço que o OCR deixou no lugar
+    (`n 24-20-46 w` → `n 24°20'46" w`).
+
+    Só formata o que já está completo. Sem a letra cardeal inicial ou final o
+    valor fica como está: completá-lo seria inventar o quadrante, e há folhas
+    em que o documento realmente não traz a letra (o R-500 é `n 03º 06'`,
+    sem nada depois do minuto). Devolve None quando não há o que mudar.
+    """
+    s = str(v or "").strip()
+    if not s or _RUMO_CANON.match(s):
+        return None
+    # o marcador de grau sai ANTES do NFKD: o NFKD de `º` devolve `o`, que
+    # seria contado como letra cardeal
+    limpo = unicodedata.normalize("NFKD", re.sub("[º°]", " ", s.lower()))
+    letras = re.findall(r"[a-z]", limpo)
+    nums = re.findall(r"\d+", s)
+    if len(letras) != 2 or not nums or len(nums) > 3:
+        return None
+    a, b = letras
+    if a not in "ns" or b not in "we":
+        return None
+    g = int(nums[0])
+    m = int(nums[1]) if len(nums) > 1 else 0
+    sg = int(nums[2]) if len(nums) > 2 else None
+    if g > 90 or m > 59 or (sg is not None and sg > 59):
+        return None
+    seg = f'{sg:02d}"' if sg is not None else ""
+    return f"{a} {g}°{m:02d}'{seg} {b}"
+
+
 def normalize_rumo(v: str) -> str | None:
     """Normaliza rumo_verdadeiro: formato `{N|S} {graus}°{min}' {E|W}`.
     - Ruído puro (sem N/S, sem grau) → None
@@ -1230,6 +1269,13 @@ def main() -> None:
                         else:
                             mot = f"{mot}; nenhuma regra resolve"
                             break
+                    # formato canônico, por último: age sobre o valor já
+                    # corrigido pelas regras acima
+                    fmt = rumo_formata(cell.value)
+                    if fmt:
+                        changes.append(f"- `{fname}` pág {pg} {furo}: formato "
+                                       f"`{cell.value}` → `{fmt}`")
+                        cell.value = fmt
                     # passo A: o que sobrou reprovado fica só registrado
                     if mot:
                         rumo_diag.append(f"- `{fname}` pág {pg} {furo}: rumo "

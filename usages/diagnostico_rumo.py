@@ -32,6 +32,7 @@ import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from usages.diagnostico_inclinacao import campos_do_cabecalho  # noqa: E402
 from usages.pos_processamento import rumo_grau_zero, rumo_letra, rumo_motivo  # noqa: E402
 
 _DIR_MD = re.compile(r"(?:DIRE[ÇC][ÃA]O|RUMO)[^\n|]{0,34}", re.I)
@@ -75,20 +76,94 @@ def main() -> None:
             if b in ("E", "W"):
                 suf[f][b] += 1
 
+    # A boca do furo (depth 0) descreve o colar: o valor sai do CABEÇALHO da
+    # folha, não da tabela de levantamento. Quando a linha de depth 0 está
+    # IDÊNTICA à primeira leitura da tabela, é cópia — a medição feita 50 ou 60
+    # pés abaixo foi parar na linha que descreve a superfície, e o que o
+    # cabeçalho dizia se perdeu.
+    #
+    # O teste é interno à planilha: compara duas linhas e pronto. Não depende
+    # de ler o cabeçalho no OCR, que é justamente a parte em que não se pode
+    # confiar — na pág 388 do `826 - 880` o cabeçalho perdeu o `0°` e
+    # `N 0°50'37" E` virou `N 50°37' E`, que passa em qualquer validação.
+    # Por isso aqui ele só APONTA; quem decide o valor é a pessoa, olhando o
+    # PDF, e a sugestão fica em branco.
+    porfuro: dict[str, list] = defaultdict(list)
+    for r in rows:
+        porfuro[str(r[h["bhid"]] or "").strip().upper()].append(r)
+
+    def _dep(r):
+        d = r[h["depth"]]
+        return float(d) if isinstance(d, (int, float)) else None
+
+    _FURO_MD = r"FURO\s*N?\.?\s*[º°o.]*\s*:?\s*[A-Za-z]?[-.\s]*{}(?!\d)"
+
+    def _graus(v):
+        """(grau, minuto) depois de desfazer o `°` lido como zero, ou None."""
+        t = str(v or "").strip()
+        if not t:
+            return None
+        corr, _ = rumo_grau_zero(t)
+        n = [int(x) for x in re.findall(r"\d+", corr or t)]
+        if not n:
+            return None
+        g, mi = n[0], (n[1] if len(n) > 1 else 0)
+        return None if g > 90 or mi > 59 else (g, mi)
+
+    def _direcao_do_cabecalho(furo):
+        """A DIREÇÃO do cabeçalho do furo, se todas as folhas disserem o mesmo."""
+        num = re.sub(r"\D", "", furo)
+        if not num:
+            return None
+        pat = re.compile(_FURO_MD.format(num), re.I)
+        vals = set()
+        for pg in sorted(md):
+            if not pat.search(md[pg]):
+                continue
+            d = campos_do_cabecalho(md[pg]).get("direcao", "").strip()
+            if d and _graus(d):
+                vals.add(d)
+        return vals.pop() if len(vals) == 1 else None
+
+    # A igualdade sozinha não basta: um furo que quase não desvia nos primeiros
+    # 50 pés tem a boca igual à primeira leitura por coincidência, e o valor
+    # está certo. Só é erro quando a boca TAMBÉM contradiz o cabeçalho.
+    copiadas = {}
+    for furo, rs in porfuro.items():
+        boca = next((r for r in rs if _dep(r) == 0), None)
+        prox = next((r for r in rs if (_dep(r) or 0) > 0), None)
+        if boca is None or prox is None:
+            continue
+        bv = str(boca[h["rumo_verdadeiro"]] or "").strip()
+        if not bv or bv != str(prox[h["rumo_verdadeiro"]] or "").strip():
+            continue
+        cab = _direcao_do_cabecalho(furo)
+        if cab is None or _graus(cab) == _graus(bv):
+            continue
+        copiadas[id(boca)] = (prox[h["depth"]], bv, cab)
+
     linhas = []
     for r in rows:
         v = r[h["rumo_verdadeiro"]]
         mot = rumo_motivo(v)
-        if not mot or mot == "vazio":
-            continue
+        copia = copiadas.get(id(r))
         furo = str(r[h["bhid"]] or "").strip().upper()
         pg = r[h["pagina"]]
-        # o que as regras automáticas ainda resolveriam não entra na revisão
-        if rumo_grau_zero(v)[0] or rumo_letra(v, pref[furo], suf[furo])[0]:
-            continue
+        if copia:
+            mot = (f"boca do furo idêntica à leitura de {copia[0]} e o cabeçalho diz "
+                   f"`{copia[2]}` — o valor é da tabela, não do cabeçalho; "
+                   f"conferir a DIREÇÃO no PDF")
+        else:
+            if not mot or mot == "vazio":
+                continue
+            # o que as regras automáticas ainda resolveriam não entra na revisão
+            if rumo_grau_zero(v)[0] or rumo_letra(v, pref[furo], suf[furo])[0]:
+                continue
         ctx = _DIR_MD.search(md.get(pg, "") if isinstance(pg, int) else "")
         sug = conf = ""
-        if "não tem maioria clara" in mot:
+        if copia:
+            sug, conf = "?", "revisar"
+        elif "não tem maioria clara" in mot:
             sug, conf = "?", "revisar"
         elif "nenhum corte" in mot:
             sug, conf = "?", "revisar"      # letra cardeal lida como dígito

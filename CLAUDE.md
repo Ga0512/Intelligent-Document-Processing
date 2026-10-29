@@ -151,8 +151,34 @@ Corpus baseline: feet — `596-660`, `700-727`, `728 A 747`, `DOC`, `R 748-789`,
 - `format_elev` returned a string → elevations stored as text; now a number.
 - `consolidate_survey` compared `NI` case-sensitively; after `normalizar_xlsx` lowercases it, no-survey furos were treated as measured. Now `sintetico()` ignores case.
 
+### The survey `DEPTH=0` row — which source feeds it
+
+The folha carries the direction twice, and the two mean different things:
+
+- the **header** (`DIREÇÃO`, `INCLINAÇÃO`) says how the hole was *started*, at the collar;
+- the **TRO-PARI / Sperry-Sun table** says what was *measured* at each depth.
+
+One row, one source: `DEPTH=0` comes from the header, `DEPTH>0` from the table. The defect is that the `DEPTH=0` row gets the table's **first reading** — a measurement taken tens of feet down. Two things go wrong at once: the starting direction, which exists nowhere else, is lost; and one measurement appears twice, at its own depth and at zero, where it was never taken. `R-308`: header `N 71°21' E`, first reading at 70 ft `N 63°00' E`, and the collar row carried `N 63°00' E` — the hole left the surface 8 degrees off. This was the origin of 4 of the 5 points raised in the 2026-10 review.
+
+**Detection is mechanical; the correction is not.** Two conditions together:
+
+```
+DEPTH=0 row is IDENTICAL to the first table row
+   AND
+the furo's header, where legible, says something else
+```
+
+The first alone is worthless: a hole that barely deviates in its first 50 ft legitimately has the collar equal to the first reading. On this corpus the first condition alone flagged 318 rows (nearly all false), both together 33.
+
+**Do not let the header fix it automatically.** The header is the part the scan degrades most, and a corrupted header still validates: in `826 - 880` page 388 the degree mark was lost and `N 0°50'37" E` reads as `N 50°37' E` — a perfectly legal rumo. Applying the OCR'd header would swap one wrong value for another, and the error repeats identically across folhas, so "all folhas agree" is no defense either. The 25 rumo corrections of 2026-10-28 were each read off the rendered PDF page by eye.
+
+The **inclination** is the exception and is applied automatically: the header carries the *word* `Horizontal`/`Vertical`, which either survives OCR or does not — it cannot decay into another plausible number. Guarded by: all folhas agree on the word, and the collar value equals the first reading (26 rows).
+
+**What generalizes and what does not.** The detection carries over to any PDF — it compares two rows and a header, and lives in `diagnostico_rumo.py` / `diagnostico_inclinacao.py`. The correction always needs a person at the image. What is specific to these forms is `campos_do_cabecalho()`: it looks for `DIREÇÃO`/`INCLINAÇÃO`/`FURO N.º` and knows these folhas sometimes stack every label before its values. Another mine's form would need that reader adjusted.
+
+**Still open on this corpus:** 282 furos have the collar row identical to the first reading. Only the 33 with a legible contradicting header were verifiable; of those, 25 were genuinely wrong. For the rest the OCR could not read the header, so telling a real copy from a coincidence needs the image, one by one.
+
 ### Known bugs found but not fixed
-- **Survey collar row (`DEPTH=0`) without the header.** When the TRO-PARI table sits on a blank-header folha, the model fills the collar row with the table's first reading instead of the header INCLINAÇÃO/DIREÇÃO (13 of 81 furos in `R_298_318`). Fixable by filling it from the grouped collar's `direcao`/`inclinacao`; not done.
 - **`build_custom_xlsx` writes values by position, not by name** (`src/extract/xlsx.py`): the header comes from `rows[0].keys()` and values from `row.values()`; `run_extraction` strips fields outside the schema but never fills missing ones or reorders. In `881 - R1008` recovery page 133 row 12 the LLM returned `Ate` before `De`, and the XLSX recorded `De=113.45, Ate=112.83` — a backwards interval inside 48 otherwise correct rows. 5 pages corpus-wide.
 - **`consolidate_xlsx` writes only the first sheet's header** and stacks the rest beneath it without checking columns. 31 XLSX have inconsistent headers across sheets; `700 - 727.xlsx` has **125 distinct headers across 139 sheets**.
 - **`_load_md` reads schemas without an encoding** (`src/extract/schema.py`): on Windows it decodes UTF-8 as cp1252, so all 7 schemas' field descriptions reach the LLM mangled (`cÃ³digo do furo`). Fix: `read_text(encoding="utf-8")`.

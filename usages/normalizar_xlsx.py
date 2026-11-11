@@ -93,6 +93,42 @@ def _to_number(val):
     return int(f) if f.is_integer() and "." not in s else f
 
 
+_ELEV_LIMITE = 10_000
+
+
+def _normalizar_elevacao(val):
+    """Devolve o ponto decimal que a extracao perdeu na elevacao.
+
+    O modelo alterna entre ler `24.363 m` como decimal e como separador de
+    milhar, NA MESMA extracao: o R-833 sai `24.462` em cinco folhas e
+    `24462.0` em quatro. Nao e o OCR nem este normalizador que criam o erro —
+    ele chega pronto da extracao, e por isso `_to_number` (que ja trata
+    `24.363` como decimal) nao o alcanca.
+
+    A consequencia nao era so o valor errado: o passo 3b do pos_processamento
+    agrupa as folhas do furo pela regra "valores diferentes nao juntam", e
+    `22.771` contra `22771` partia o furo em varias linhas. O R-823 ficou com
+    5 linhas de coordenada e sem posicao no desenho da trajetoria por causa
+    disso.
+
+    Limite 10000, medido no corpus: das 2400 elevacoes, 2356 estao abaixo de
+    1000 e 38 passam de 10000 — e as 38, divididas por 1000, caem em valor
+    plausivel (de 20.771 a 753.455). A prova esta no proprio dado: o
+    `-37931` vira `-37.931`, que ja existe em outra folha do mesmo furo.
+    Nada legitimo cai entre 10000 e o maximo observado, e a sentinela 9999
+    de elevacao ausente fica abaixo do limite, intocada.
+    """
+    if isinstance(val, str):
+        n = _to_number(val)
+        if isinstance(n, str):
+            return val
+    else:
+        n = val
+    if not isinstance(n, (int, float)) or abs(n) < _ELEV_LIMITE:
+        return n
+    return round(n / 1000, 3)
+
+
 def _normalizar_furo(val: str) -> str:
     """Normaliza nome do furo: prefixo maiusculo, traco, numero.
 
@@ -150,7 +186,8 @@ def normalizar(xlsx_path: Path):
 
             # Numerico: texto que e numero vira numero (alinha a direita no Excel)
             if col_name in _COL_NUM:
-                num = _to_number(val)
+                num = (_normalizar_elevacao(val) if col_name == "elevacao"
+                       else _to_number(val))
                 if not isinstance(num, str):
                     if num != val or isinstance(val, str):
                         cell.value = num

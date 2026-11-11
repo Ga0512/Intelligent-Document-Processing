@@ -499,7 +499,10 @@ _INC_PALAVRA = ("horizontal", "vertical")
 
 def inclinacao_motivo(v) -> str | None:
     """Por que esta inclinação é impossível, ou None se passa na geometria."""
-    s = str(v or "").strip()
+    # `str(v or "")` devolvia "" para o número 0 — a inclinação de um furo
+    # HORIZONTAL, que é o valor mais comum do acervo — e o furo era acusado
+    # de não ter inclinação. `0` é um valor; só None e "" são vazio.
+    s = "" if v is None else str(v).strip()
     if not s:
         return "vazio"
     nu = re.sub(r"[^a-z]", "", s.lower())

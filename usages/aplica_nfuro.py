@@ -45,9 +45,23 @@ def _num(v: str):
     return float(v) if "." in v else int(v)
 
 
+def decisao(nome: str) -> Path:
+    """Caminho de um arquivo de decisão humana.
+
+    Esses três arquivos — diagnostico_furo, decisoes_rumo, correcoes_valor —
+    não são saída de script: `decisoes_rumo` e `correcoes_valor` nenhum script
+    escreve, e o `diagnostico_furo` regerado não bate com o revisado (a linha
+    da pág 392 do `826 - 880` existe só no arquivo da pessoa). Por isso vivem
+    em `output/decisoes/`, separados do que é descartável. Procura lá primeiro
+    e cai no lugar antigo, para não quebrar quem ainda tem o arquivo na raiz.
+    """
+    novo = ROOT / "output" / "decisoes" / nome
+    return novo if novo.exists() else ROOT / "output" / nome
+
+
 def carrega_mapa(stem: str) -> dict[int, str]:
     mapa = {}
-    with open(ROOT / "output" / f"diagnostico_furo_{stem}.csv", encoding="utf-8") as fh:
+    with open(decisao(f"diagnostico_furo_{stem}.csv"), encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             alvo = r["correcao_sugerida"].strip()
             if re.fullmatch(r"[A-Z]{1,4}-\d+( PROLONGAMENTO)?", alvo):
@@ -121,7 +135,7 @@ def aplica_decisoes_rumo(stg: Path, stem: str) -> None:
     Roda antes do pos_processamento: com o valor já correto, as regras do passo
     6 o encontram válido e não mexem nele.
     """
-    dc = ROOT / "output" / f"decisoes_rumo_{stem}.csv"
+    dc = decisao(f"decisoes_rumo_{stem}.csv")
     if not dc.exists():
         return
     with open(dc, encoding="utf-8") as fh:
@@ -151,7 +165,7 @@ def aplica_decisoes_rumo(stg: Path, stem: str) -> None:
 
 
 def corrige_valores(stg: Path, stem: str) -> None:
-    cv = ROOT / "output" / f"correcoes_valor_{stem}.csv"
+    cv = decisao(f"correcoes_valor_{stem}.csv")
     if not cv.exists():
         return
     with open(cv, encoding="utf-8") as fh:
